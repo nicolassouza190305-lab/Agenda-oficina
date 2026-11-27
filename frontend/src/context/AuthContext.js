@@ -11,7 +11,7 @@ import {
   cadastrarCliente,
   cadastrarOficina,
   encerrarSessao,
-} from "../database/db";
+} from "../database/dados";
 
 const AuthContext = createContext(null);
 

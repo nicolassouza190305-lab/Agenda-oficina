@@ -46,7 +46,7 @@ O tema visual é *dark-first* com destaque laranja industrial.
 
 ## 💾 Persistência (Checkpoint 3)
 
-Os dados ficam em um banco **SQLite** local (`expo-sqlite`, arquivo `oficina.db`) e continuam no aparelho depois de fechar o app. Código em `frontend/src/database/db.js`.
+Os dados ficam em um banco **SQLite** local (`expo-sqlite`, arquivo `oficina.db`) e continuam no aparelho depois de fechar o app. Código em `frontend/src/database/db.js` (regras). As telas acessam os dados por `database/dados.js`, que usa o banco local ou, se configurado, o servidor compartilhado (veja *Como executar*).
 
 | Tabela | Campos principais | Usada em |
 |--------|-------------------|----------|
@@ -117,7 +117,8 @@ Todas checam o dono no banco. Guia de explicação e de pequenas alterações: [
 frontend/
 ├── index.js                  # registerRootComponent(App)
 ├── App.js                    # providers + navegação
-├── tests/                    # testes do banco (npm run test:db)
+├── tests/                    # testes do banco e do servidor (npm run test:db)
+├── servidor/server.js        # banco compartilhado (npm run servidor)
 └── src/
     ├── navigation/AppNavigator.js   # Login -> abas por perfil (Cliente / Oficina)
     ├── screens/
@@ -134,6 +135,8 @@ frontend/
     ├── services/diagnostico.js      # chat IA: backend online ou modo demonstração
     ├── database/
     │   ├── db.js                    # SQLite: tabelas, consultas e permissões
+    │   ├── dados.js                 # escolhe banco local ou servidor (as telas usam este)
+    │   ├── remoto.js                # cliente do servidor (token + chamadas)
     │   └── seguranca.js             # hash de senha (SHA-256 + salt)
     ├── utils/datas.js               # datas e seletor de dias
     ├── utils/diagnosticoLocal.js    # respostas do Mecânico IA (modo demonstração)
@@ -161,6 +164,17 @@ Escaneie o QR Code com o Expo Go (Android) ou pressione `a` para o emulador Andr
 - *"a execução de scripts foi desabilitada"* no PowerShell: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 - *"Unable to resolve module ..."* depois de trocar de versão do projeto: apague a pasta `node_modules` e rode `npm install` e `npx expo start -c` de novo.
 
+**Banco compartilhado entre celulares (cliente e oficina em aparelhos diferentes)**
+
+Por padrão cada celular guarda o seu próprio banco. Para a oficina e o cliente verem a **mesma agenda**, ligue o servidor no computador (Node 22.5+, mesmo Wi-Fi dos celulares):
+
+```bash
+cd frontend
+npm run servidor       # mostra o endereço, ex.: EXPO_PUBLIC_SERVIDOR_URL=http://192.168.0.10:3000
+```
+
+Crie `frontend/.env` com a linha que o servidor mostrou, e reinicie o app com `npx expo start -c`. Todos os celulares com essa linha passam a usar o banco do servidor (`frontend/servidor/dados/oficina.db`); sem ela, o app continua com o banco local. O servidor executa o **mesmo código de regras** do app (`db.js`), então validações e permissões são as mesmas; o login gera um token e o servidor usa o dono do token, ignorando qualquer `usuarioId` enviado pelo app. Se o servidor estiver fora do ar, o app avisa "Sem conexão com o servidor da oficina". Cuidado: dados criados em modo local (antes de definir o endereço) não são enviados ao servidor.
+
 **Aba Diagnóstico IA:** funciona sem configurar nada, em modo demonstração (veja *Chat com IA*). Para usar a IA online (opcional), suba o backend e defina `EXPO_PUBLIC_BACKEND_URL`:
 
 ```bash
@@ -186,7 +200,7 @@ Para ligar a IA online é preciso uma chave e o backend rodando (veja *Como exec
 
 ### Testes automatizados (regras de negócio e banco)
 
-Rodam sem celular: `cd frontend && npm run test:db` (Node 22.5+). Usam o mesmo `db.js` do app sobre um SQLite em memória e um relógio fixo (quarta, 28/10/2026), então o resultado é repetível. Resultado da última execução: **7/7 arquivos, 48 verificações, todas passaram**.
+Rodam sem celular: `cd frontend && npm run test:db` (Node 22.5+). Usam o mesmo `db.js` do app sobre um SQLite em memória e um relógio fixo (quarta, 28/10/2026), então o resultado é repetível. Resultado da última execução: **8/8 arquivos, 56 verificações, todas passaram**.
 
 | Arquivo | O que verifica | Resultado |
 |---|---|---|
@@ -230,9 +244,9 @@ Executar no Expo Go antes de entregar e marcar o resultado:
 - **Notificação** ao cliente quando a oficina responde (ele precisa abrir o app).
 - **Recuperar ou trocar a senha**.
 - **Convite/código da oficina** para o vínculo do cliente: hoje basta digitar o começo do nome fantasia e escolher na lista (que mostra no máximo 5 nomes por vez).
-- **Sincronização com servidor**: o SQLite é local ao aparelho; clientes e oficina em celulares diferentes não compartilham a agenda.
 
 **Limitações conhecidas**
+- O **banco compartilhado** (servidor) roda no computador de quem o liga, em HTTP na rede local, sem HTTPS nem hospedagem; funciona enquanto o computador estiver ligado e na mesma rede que os celulares. Sem o servidor, cada celular usa o seu próprio SQLite. Não há limite de tentativas de login.
 - O **Diagnóstico IA** roda em modo demonstração (respostas por palavras-chave, não generativas). A IA online (Claude) está implementada no backend, mas **não foi testada com chave real** e o backend não está hospedado.
 - O hash de senha (SHA-256 com salt, em JavaScript) serve para o trabalho acadêmico; em produção a verificação ficaria no servidor com bcrypt/argon2.
 - Os testes automáticos cobrem regras e banco, **não a interface**; a interface é conferida pela tabela manual acima.

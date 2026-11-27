@@ -21,7 +21,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Header from "../components/Header";
-import { listarVeiculos, inserirVeiculo, atualizarVeiculo, excluirVeiculo } from "../database/db";
+import { listarVeiculos, inserirVeiculo, atualizarVeiculo, excluirVeiculo } from "../database/dados";
 import { useAuth, mensagemDeErro } from "../context/AuthContext";
 import { colors, spacing, radius } from "../theme";
 

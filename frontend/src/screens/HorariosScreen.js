@@ -34,7 +34,7 @@ import {
   listarVeiculos,
   solicitarAgendamento,
   cancelarMeuAgendamento,
-} from "../database/db";
+} from "../database/dados";
 import { useAuth, mensagemDeErro } from "../context/AuthContext";
 import { HORARIOS_ATENDIMENTO } from "../mocks/data";
 import { proximosDias, descreverDia, hojeISO, horaAgora } from "../utils/datas";

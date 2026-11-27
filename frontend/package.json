@@ -10,7 +10,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test:db": "node tests/run.js"
+    "test:db": "node tests/run.js",
+    "servidor": "node servidor/server.js"
   },
   "dependencies": {
     "@expo/metro-runtime": "57.0.16",

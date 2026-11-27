@@ -24,7 +24,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, spacing, radius } from "../theme";
 import { useAuth, mensagemDeErro } from "../context/AuthContext";
-import { buscarOficinasPorPrefixo } from "../database/db";
+import { buscarOficinasPorPrefixo } from "../database/dados";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

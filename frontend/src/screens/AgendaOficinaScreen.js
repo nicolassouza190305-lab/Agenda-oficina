@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Header from "../components/Header";
 import CardAgendamento from "../components/CardAgendamento";
 import DiaSelector from "../components/DiaSelector";
-import { listarAgendamentos, atualizarStatus } from "../database/db";
+import { listarAgendamentos, atualizarStatus } from "../database/dados";
 import { useAuth } from "../context/AuthContext";
 import { proximosDias, descreverDia } from "../utils/datas";
 import { colors, spacing, radius } from "../theme";

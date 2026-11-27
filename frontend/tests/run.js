@@ -21,7 +21,7 @@ const raiz = path.join(__dirname, "..");
 const saida = fs.mkdtempSync(path.join(os.tmpdir(), "agenda-oficina-tests-"));
 
 // 1) converte o código do app
-for (const arq of ["database/db.js", "database/seguranca.js", "mocks/data.js", "utils/datas.js", "utils/diagnosticoLocal.js"]) {
+for (const arq of ["database/db.js", "database/seguranca.js", "mocks/data.js", "utils/datas.js", "utils/diagnosticoLocal.js", "database/remoto.js"]) {
   const fonte = fs.readFileSync(path.join(raiz, "src", arq), "utf8");
   const js = ts.transpileModule(fonte, { compilerOptions: { module: "commonjs", target: "es2020", allowJs: true } }).outputText;
   const destino = path.join(saida, "src", arq);
@@ -59,7 +59,7 @@ let total = 0, falhas = 0;
 for (const f of arquivos) {
   fs.copyFileSync(path.join(__dirname, f), path.join(saida, f));
   const r = spawnSync(process.execPath, ["--no-warnings", "-r", "./fixdate.js", f], {
-    cwd: saida, encoding: "utf8", env: { ...process.env, FIXED_DATE: "2026-10-28T09:00:00" },
+    cwd: saida, encoding: "utf8", env: { ...process.env, FIXED_DATE: "2026-10-28T09:00:00", FRONTEND_DIR: raiz },
   });
   const oks = (r.stdout.match(/^ok /gm) || []).length;
   total += oks;

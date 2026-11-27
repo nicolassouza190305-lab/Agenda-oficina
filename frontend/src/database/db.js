@@ -351,6 +351,12 @@ async function abrirSessao(db, usuarioId) {
   await db.runAsync("INSERT OR REPLACE INTO sessao (id, usuario_id) VALUES (1, ?)", [usuarioId]);
 }
 
+// Dados públicos de um usuário pelo id (usado pelo servidor, que identifica o usuário pelo token)
+export async function obterUsuarioPorId(usuarioId) {
+  const db = await getDb();
+  return (await carregarPublico(db, usuarioId)) ?? null;
+}
+
 // Usuário que ficou logado neste aparelho (ou null)
 export async function obterUsuarioLogado() {
   const db = await getDb();
